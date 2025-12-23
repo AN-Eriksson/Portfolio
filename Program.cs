@@ -9,8 +9,15 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-        
-        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+        if (builder.Environment.IsDevelopment())
+        {
+            builder.Configuration.AddUserSecrets<Program>();
+        }
+
+        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+                               ?? throw new InvalidOperationException(
+                                   "Connection string 'DefaultConnection' not found. Set it in user-secrets, env vars (ConnectionStrings__DefaultConnection) or appsettings.json.");
         builder.Services.AddDbContext<PortfolioContext>(options =>
             options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
