@@ -1,4 +1,6 @@
+using Microsoft.EntityFrameworkCore;
 using Portfolio.Components;
+using Portfolio.Data;
 
 namespace Portfolio;
 
@@ -7,6 +9,10 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+        
+        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+        builder.Services.AddDbContext<PortfolioContext>(options =>
+            options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
         // Add services to the container.
         builder.Services.AddRazorComponents()
