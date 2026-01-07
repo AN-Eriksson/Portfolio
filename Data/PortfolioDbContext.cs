@@ -3,9 +3,9 @@ using Portfolio.Models;
 
 namespace Portfolio.Data;
 
-public class PortfolioContext : DbContext
+public class PortfolioDbContext : DbContext
 {
-    public PortfolioContext(DbContextOptions<PortfolioContext> options) : base(options) { }
+    public PortfolioDbContext(DbContextOptions<PortfolioDbContext> options) : base(options) { }
 
     public DbSet<Project> Projects { get; set; }
 }

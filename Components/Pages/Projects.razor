@@ -1,0 +1,151 @@
+@page "/projects"
+@rendermode InteractiveServer
+@using Microsoft.EntityFrameworkCore
+@using Portfolio.Data
+@using Portfolio.Models
+@inject PortfolioDbContext Db
+
+<h3>Projects</h3>
+
+@if (loading)
+{
+    <p>Loading...</p>
+}
+else if (projects == null || projects.Count == 0)
+{
+    <p>No projects found.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>URL</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var p in projects)
+        {
+            <tr>
+                <td>@p.Id</td>
+                <td>@p.Name</td>
+                <td>@p.Description</td>
+                <td>@p.Url</td>
+                <td>
+                    <button type="button" class="btn btn-warning" @onclick="() => DeleteProjectAsync(p.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<div>
+    <EditForm Model="@project" FormName="CreateProjectForm">
+        <div>
+            <label>Name</label>
+            <InputText @bind-Value="project.Name"/>
+        </div>
+
+        <div>
+            <label>Description</label>
+            <InputTextArea @bind-Value="project.Description"/>
+        </div>
+
+        <div>
+            <label>Url</label>
+            <InputText @bind-Value="project.Url"/>
+        </div>
+
+        <button type="button" class="btn btn-primary" @onclick="CreateProjectAsync" disabled="@creating">Submit</button>
+    </EditForm>
+</div>
+
+@code {
+    private List<Project>? projects;
+    private bool loading = true;
+    private Project project = new();
+    private bool creating;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            projects = await Db.Projects
+                .AsNoTracking()
+                .OrderBy(p => p.Name)
+                .ToListAsync();
+        }
+        catch
+        {
+            projects = new List<Project>();
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private async Task CreateProjectAsync()
+    {
+        if (creating) return;
+        creating = true;
+        StateHasChanged();
+
+        try
+        {
+            Db.Projects.Add(project);
+            await Db.SaveChangesAsync();
+
+            projects = await Db.Projects
+                .AsNoTracking()
+                .OrderBy(p => p.Name)
+                .ToListAsync();
+
+            ResetForm();
+        }
+        catch
+        {
+            //
+        }
+        finally
+        {
+            creating = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task DeleteProjectAsync(int id)
+    {
+        try
+        {
+            var entity = await Db.Projects.FindAsync(id);
+            if (entity == null) return;
+            
+            Db.Projects.Remove(entity);
+            await Db.SaveChangesAsync();
+            
+            projects = await Db.Projects
+                .AsNoTracking()
+                .OrderBy(p => p.Name)
+                .ToListAsync();
+
+            ResetForm();
+        }
+        catch
+        {
+            //
+        }
+    }
+
+    private void ResetForm()
+    {
+        project = new Project();
+        StateHasChanged();
+    }
+
+}

@@ -18,7 +18,7 @@ public class Program
         var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
                                ?? throw new InvalidOperationException(
                                    "Connection string 'DefaultConnection' not found. Set it in user-secrets, env vars (ConnectionStrings__DefaultConnection) or appsettings.json.");
-        builder.Services.AddDbContext<PortfolioContext>(options =>
+        builder.Services.AddDbContext<PortfolioDbContext>(options =>
             options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
         // Add services to the container.
