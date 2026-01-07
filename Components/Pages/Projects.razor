@@ -45,12 +45,15 @@ else
 }
 
 <div>
-    <EditForm Model="@project" FormName="CreateProjectForm">
+   <EditForm Model="@project" OnValidSubmit="CreateProjectAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
         <div>
             <label>Name</label>
-            <InputText @bind-Value="project.Name"/>
+            <InputText @bind-Value="project.Name" />
+            <ValidationMessage For="@(() => project.Name)" />
         </div>
-
         <div>
             <label>Description</label>
             <InputTextArea @bind-Value="project.Description"/>
@@ -61,7 +64,7 @@ else
             <InputText @bind-Value="project.Url"/>
         </div>
 
-        <button type="button" class="btn btn-primary" @onclick="CreateProjectAsync" disabled="@creating">Submit</button>
+        <button type="submit" class="btn btn-primary" disabled="@creating">Submit</button>
     </EditForm>
 </div>
 

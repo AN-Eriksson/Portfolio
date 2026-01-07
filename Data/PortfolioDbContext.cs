@@ -1,3 +1,4 @@
+// csharp
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Models;
 
@@ -7,5 +8,15 @@ public class PortfolioDbContext : DbContext
 {
     public PortfolioDbContext(DbContextOptions<PortfolioDbContext> options) : base(options) { }
 
-    public DbSet<Project> Projects { get; set; }
+    public DbSet<Project> Projects { get; set; } = null!;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Project>(b =>
+        {
+            b.Property(p => p.Name)
+                .IsRequired()
+                .HasMaxLength(200);
+        });
+    }
 }
